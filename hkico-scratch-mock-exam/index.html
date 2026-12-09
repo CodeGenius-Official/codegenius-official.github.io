@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HKICO Mock Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+/* Layout: exam console. Home -> pick track -> one question at a time on the left, 60:00 clock + MC answer sheet on the right; stacks on phones. Colors follow the G-PRC timer (teal / coral / sun). */
+:root {
+  --teal: #12aec0; --teal-ink: #0b7f8d; --coral: #e65f4b; --sun: #f6b73c; --good: #2e9e5b;
+  --bg: #eef7f8; --surface: #ffffff; --line: #cfe3e6; --fg: #16343a; --muted: #5a7479;
+  --danger-bg: #fde4df; --good-bg: #dff3e6;
+  --font-display: "Mitr", "Sarabun", system-ui, sans-serif;
+  --font-body: "Sarabun", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --teal: #3cc6d6; --teal-ink: #7fdbe6; --coral: #ff8572; --sun: #f7c55f; --good: #5fcf8a;
+    --bg: #0d1c1f; --surface: #15292d; --line: #24414a; --fg: #e3f1f3; --muted: #93adb2;
+    --danger-bg: #3a1d19; --good-bg: #17342340; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --teal: #3cc6d6; --teal-ink: #7fdbe6; --coral: #ff8572; --sun: #f7c55f; --good: #5fcf8a;
+  --bg: #0d1c1f; --surface: #15292d; --line: #24414a; --fg: #e3f1f3; --muted: #93adb2;
+  --danger-bg: #3a1d19; --good-bg: #17342340; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; text-wrap: balance; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--coral); font-weight: 600; }
+[hidden] { display: none !important; }
+
+/* Home */
+.hero { display: grid; gap: 8px; margin-bottom: 24px; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); color: var(--teal-ink); line-height: 1.15; }
+.hero p { margin: 0; max-width: 62ch; color: var(--muted); }
+.rules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.set {
+  text-align: left; background: var(--surface); color: var(--fg);
+  border: 2px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 10px;
+  transition: border-color .15s, transform .15s;
+}
+.set:hover { border-color: var(--teal); transform: translateY(-2px); }
+.set .num { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--teal); }
+.set h2 { font-size: 20px; }
+.set p { margin: 0; font-size: 14px; color: var(--muted); }
+.set .go { font-family: var(--font-display); color: var(--coral); font-size: 15px; }
+.tag { justify-self: start; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal-ink); }
+.best { font-size: 13px; color: var(--muted); }
+.rulebox { margin-top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; display: grid; gap: 4px; font-size: 15px; max-width: 760px; }
+.rulebox b { font-family: var(--font-display); font-weight: 500; color: var(--coral); }
+.rulebox ul { margin: 0; padding-left: 20px; }
+.rulebox small { color: var(--muted); }
+
+/* Exam */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px; }
+.topbar h1 { font-size: 24px; color: var(--teal-ink); }
+.back { background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
+.pager { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.pg {
+  min-width: 38px; border: 2px solid var(--line); background: var(--surface); color: var(--fg);
+  border-radius: 10px; padding: 3px 8px; font-family: var(--font-display); font-size: 14px;
+}
+.pg.has { border-color: color-mix(in srgb, var(--teal) 60%, var(--line)); }
+.pg[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .stage { grid-template-columns: 1fr; } .side { order: -1; position: static !important; } }
+.paper { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.paper-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.paper-head h2 { font-size: 20px; }
+.paper-head .qs { font-family: var(--font-display); color: var(--coral); }
+.sheet-img { width: 100%; height: auto; border-radius: 8px; background: #fff; display: block; border: 1px solid var(--line); }
+.ctx { margin: 0; display: grid; gap: 6px; }
+.ctx figcaption { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.choice {
+  border: 2px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 14px;
+  padding: 10px 0; font-family: var(--font-display); font-size: 22px;
+}
+.choice:hover:not([disabled]) { border-color: var(--teal); }
+.choice.on { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+.choice.ok { background: var(--good); border-color: var(--good); color: #fff; }
+.choice.bad { background: var(--coral); border-color: var(--coral); color: #fff; }
+.choice.key { border-color: var(--good); color: var(--good); }
+.choice[disabled] { cursor: default; }
+.nav { display: flex; justify-content: space-between; gap: 10px; }
+.side { display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.clock { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; display: grid; gap: 10px; }
+.clock .label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.digits { font-family: var(--font-display); font-weight: 500; font-variant-numeric: tabular-nums; font-size: 64px; line-height: 1; color: var(--teal-ink); text-align: center; }
+.bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--teal); transform-origin: left; transition: background .3s; }
+.clock.warn .digits { color: var(--sun); } .clock.warn .bar i { background: var(--sun); }
+.clock.hurry .digits { color: var(--coral); } .clock.hurry .bar i { background: var(--coral); }
+.clock.timeout { background: var(--danger-bg); border-color: var(--coral); }
+.clock.timeout .digits { color: var(--coral); }
+.answered { text-align: center; font-size: 14px; color: var(--muted); }
+.omr { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+.omr h3 { font-size: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+.omr h3 small { font-family: var(--font-body); font-size: 12px; color: var(--muted); font-weight: 400; }
+.omr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; }
+.row { display: grid; grid-template-columns: 24px repeat(5, 1fr); align-items: center; gap: 4px; padding: 2px 4px; border-radius: 10px; }
+.row.here { background: color-mix(in srgb, var(--sun) 24%, transparent); }
+.row .n { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bub {
+  width: 100%; aspect-ratio: 1; max-width: 30px; border-radius: 50%; border: 2px solid var(--line);
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; padding: 0; line-height: 1; justify-self: center;
+}
+.bub:hover:not([disabled]) { border-color: var(--teal); }
+.bub.on { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+.bub.ok { background: var(--good); border-color: var(--good); color: #fff; }
+.bub.bad { background: var(--coral); border-color: var(--coral); color: #fff; }
+.bub.key { border-color: var(--good); color: var(--good); }
+.bub[disabled] { cursor: default; }
+.abc { display: grid; grid-template-columns: 24px repeat(5, 1fr); gap: 4px; padding: 0 4px; font-size: 11px; color: var(--muted); text-align: center; }
+.btn { border: 2px solid var(--teal); background: var(--surface); color: var(--teal-ink); border-radius: 12px; padding: 9px 14px; font-family: var(--font-display); font-size: 16px; }
+.btn.primary { background: var(--teal); color: #fff; }
+.btn.coral { border-color: var(--coral); background: var(--coral); color: #fff; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; text-align: center; }
+
+/* Result */
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; gap: 14px; margin-bottom: 20px; }
+.summary h2 { font-size: 28px; color: var(--teal-ink); }
+.big { font-family: var(--font-display); font-size: 56px; line-height: 1; color: var(--teal-ink); font-variant-numeric: tabular-nums; }
+.big small { font-size: 22px; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; }
+.stat.g { background: var(--good-bg); } .stat.r { background: var(--danger-bg); }
+.note { margin: 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+.qtable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+.qtable th, .qtable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.qtable th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.qtable .pos { color: var(--good); font-weight: 600; } .qtable .neg { color: var(--coral); font-weight: 600; }
+.qtable button { background: none; border: none; color: var(--teal-ink); text-decoration: underline; padding: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.tbl-wrap { overflow-x: auto; }
+@media (prefers-reduced-motion: no-preference) { .clock.timeout .digits { animation: blink 1s steps(2, start) infinite; } }
+@keyframes blink { to { visibility: hidden; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="home">
+  <div class="hero">
+    <div class="eyebrow">Hong Kong International Computational Olympiad</div>
+    <h1>HKICO Heat Round — Mock Exam</h1>
+    <p>Sit the mock paper the way it is run on the day: one paper, one answer sheet, one countdown. Answers are marked at the end (ส่งข้อสอบแล้วจึงรู้คะแนน).</p>
+    <div class="rules">
+      <span class="chip">Multiple choice · A–E</span>
+      <span class="chip">Timed (45–60 min)</span>
+      <span class="chip">Correct +2</span>
+      <span class="chip">Blank 0</span>
+      <span class="chip">Wrong −1</span>
+    </div>
+  </div>
+  <div class="sets" id="sets"></div>
+  <div class="rulebox">
+    <b>Tips from the paper's rules</b>
+    <ul>
+      <li>Blacken one circle per question. Two circles on one question = no mark.</li>
+      <li>Leave it blank if you do not want the −1 penalty — here, tap your chosen circle again to clear it.</li>
+      <li>Primary group: no calculator.</li>
+    </ul>
+    <small>Sources: HKICO 2019–2020 Heat Round mock paper (Olympiad Champion Education Centre); HKICO Preliminary Round 2021–2022 Scratch. For classroom practice only.</small>
+  </div>
+</section>
+
+<!-- EXAM -->
+<section id="exam" hidden>
+  <div class="topbar">
+    <button class="back" id="btnExit" type="button">← Home</button>
+    <h1 id="examTitle"></h1>
+    <div class="pager" id="pager" role="group" aria-label="Questions"></div>
+  </div>
+  <div class="stage">
+    <div class="paper">
+      <div class="paper-head">
+        <h2 id="pageTitle"></h2>
+        <span class="qs" id="pageQs"></span>
+      </div>
+      <figure class="ctx" id="ctxBox" hidden>
+        <figcaption id="ctxCap"></figcaption>
+        <img class="sheet-img" id="ctxImg" alt="Shared scene for this question">
+      </figure>
+      <img class="sheet-img" id="pageImg" alt="Question">
+      <div class="choices" id="choices" role="group" aria-label="Your answer"></div>
+      <div class="nav">
+        <button class="btn" id="btnPrev" type="button">← Previous</button>
+        <button class="btn primary" id="btnNext" type="button">Next →</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="clock" id="clock">
+        <div class="label" id="clockLabel">Time left</div>
+        <div class="digits" id="digits" role="timer" aria-live="off">60:00</div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="answered" id="answered"></div>
+      </div>
+      <div class="omr">
+        <h3>Answer sheet <small id="omrNote">tap again to clear</small></h3>
+        <div class="abc" aria-hidden="true"><span></span><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+        <div class="omr-grid" id="omr"></div>
+      </div>
+      <button class="btn coral" id="btnSubmit" type="button">Submit paper</button>
+      <p class="hint">← → change question · A–E keys answer · same key again clears</p>
+    </aside>
+  </div>
+  <div id="result" hidden></div>
+</section>
+
+</div>
+
+<script>
+/* ---------- Data ---------- */
+const LETTERS = ["A", "B", "C", "D", "E"];
+// defaults for the Heat Round mock paper (20 questions); other sets override
+function withDefaults(list) { list.forEach((t) => { t.n = t.n || 20; t.tag = t.tag || "HEAT ROUND"; }); return list; }
+const TRACKS = withDefaults([
+  {
+    id: "scratch",
+    name: "Scratch",
+    sub: "Heat Mock 2019–20 · P2–P4",
+    minutes: 60,
+    // Official key from "HKICO 2019-2020_Mock_Heat_Scratch_Answer.pdf" (index 0 = Q1)
+    key: "BACDE ADCBE BCADE DCEAB".replace(/ /g, "").split(""),
+    // One image per question: q/<id>-qNN.jpg. A question that reuses an earlier question's scene
+    // ("Refer to the following scene for Q7 and Q8") is listed here: head -> [followers]; they get q/<id>-ctxNN.jpg above.
+    groups: { 7: [8], 12: [13, 14], 15: [16, 17] }
+  },
+  {
+    id: "scratch-prelim21",
+    name: "Scratch",
+    sub: "Preliminary Round 2021–22",
+    tag: "PRELIMINARY",
+    n: 16,
+    minutes: 45,
+    // Official key from "Scratch_2021-2022_Preliminary_Key.pdf"
+    key: "ABBCD ABBDC ADAAC E".replace(/ /g, "").split(""),
+    groups: { 9: [10], 14: [15] }
+  }
+]);
+// image helpers: where each question's picture lives
+function qImg(t, q) { return "q/" + t.id + "-q" + String(q).padStart(2, "0") + ".jpg"; }
+function ctxOf(t, q) {   // -> {head, img} when question q needs the shared scene of an earlier question
+  for (const h in t.groups) if (t.groups[h].includes(q)) return { head: +h, img: "q/" + t.id + "-ctx" + String(h).padStart(2, "0") + ".jpg" };
+  return null;
+}
+
+/* ---------- Storage (best-effort) ---------- */
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+};
+
+/* ---------- State ---------- */
+const $ = (id) => document.getElementById(id);
+let track = null, answers = [], page = 0, endAt = 0, tick = null, submitted = false, reviewing = false;
+
+/* ---------- Home ---------- */
+function renderHome() {
+  $("sets").innerHTML = TRACKS.map((t) => {
+    const best = store.get("hkico-best-" + t.id);
+    return `<button class="set" type="button" data-id="${t.id}">
+      <span class="tag">${t.tag}</span>
+      <div class="num">${t.name}</div>
+      <h2>${t.sub}</h2>
+      <p>${t.n} questions · ${t.minutes} min · one at a time</p>
+      <span class="best">${best ? "Best: " + best.score + " / " + t.n * 2 : "Not attempted yet"}</span>
+      <span class="go">${store.get("hkico-run-" + t.id) ? "Resume exam →" : "Start exam →"}</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".set").forEach((b) => b.addEventListener("click", () => start(b.dataset.id)));
+}
+
+/* ---------- Exam flow ---------- */
+function start(id) {
+  track = TRACKS.find((t) => t.id === id);
+  const saved = store.get("hkico-run-" + id);
+  if (saved && saved.endAt > Date.now() - 1000 * 60 * 60 * 6) {
+    answers = saved.answers; endAt = saved.endAt; page = Math.min(saved.page || 0, track.n - 1);
+    if (saved.v !== 2) page = 0;   // older saves counted pages, not questions
+  } else {
+    answers = Array(track.n).fill(null); endAt = Date.now() + track.minutes * 60000; page = 0;
+    persist();
+  }
+  submitted = false; reviewing = false;
+  $("home").hidden = true; $("exam").hidden = false; $("result").hidden = true;
+  $("examTitle").textContent = "HKICO " + track.name + " · " + track.sub;
+  $("btnSubmit").hidden = false; $("omrNote").textContent = "tap again to clear";
+  buildPager(); buildOmr(); showPage(0 + page);
+  clearInterval(tick); tick = setInterval(update, 250); update();
+}
+function persist() { store.set("hkico-run-" + track.id, { v: 2, answers, endAt, page }); }
+
+// "page" = index of the question on screen (0-based)
+function buildPager() {
+  let h = "";
+  for (let q = 1; q <= track.n; q++) h += `<button type="button" class="pg" data-i="${q - 1}" aria-label="Question ${q}">${q}</button>`;
+  $("pager").innerHTML = h;
+  $("pager").querySelectorAll(".pg").forEach((b) => b.addEventListener("click", () => showPage(+b.dataset.i)));
+  $("choices").innerHTML = LETTERS.map((L, i) => `<button type="button" class="choice" data-i="${i}" aria-label="Answer ${L}">${L}</button>`).join("");
+  $("choices").querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(page + 1, +b.dataset.i)));
+}
+function buildOmr() {
+  let h = "";
+  for (let q = 1; q <= track.n; q++) {
+    h += `<div class="row" data-q="${q}"><span class="n">${q}</span>` +
+      LETTERS.map((L, i) => `<button type="button" class="bub" data-q="${q}" data-i="${i}" aria-label="Question ${q} answer ${L}">${L}</button>`).join("") + `</div>`;
+  }
+  $("omr").innerHTML = h;
+  $("omr").querySelectorAll(".bub").forEach((b) => b.addEventListener("click", () => choose(+b.dataset.q, +b.dataset.i)));
+  paintOmr();
+}
+function choose(q, i) {
+  if (submitted) return;
+  answers[q - 1] = answers[q - 1] === i ? null : i;
+  persist();
+  // answering from the sheet jumps to that question
+  if (q - 1 !== page) showPage(q - 1); else paintOmr();
+}
+function paintOmr() {
+  document.querySelectorAll("#omr .row").forEach((r) => r.classList.toggle("here", +r.dataset.q === page + 1));
+  $("pageQs").textContent = submitted ? "Key: " + track.key[page] : answers[page] === null ? "not answered" : "answered";
+  // big A–E buttons under the question mirror the sheet
+  const cm = answers[page], ck = LETTERS.indexOf(track.key[page]);
+  document.querySelectorAll("#choices .choice").forEach((b) => {
+    const i = +b.dataset.i;
+    b.className = "choice"; b.disabled = submitted;
+    if (!submitted) { if (cm === i) b.classList.add("on"); return; }
+    if (cm === i) b.classList.add(cm === ck ? "ok" : "bad"); else if (ck === i) b.classList.add("key");
+  });
+  document.querySelectorAll("#omr .bub").forEach((b) => {
+    const q = +b.dataset.q, i = +b.dataset.i, mine = answers[q - 1], key = LETTERS.indexOf(track.key[q - 1]);
+    b.className = "bub";
+    if (!submitted) { if (mine === i) b.classList.add("on"); b.disabled = false; return; }
+    b.disabled = true;
+    if (mine === i) b.classList.add(mine === key ? "ok" : "bad");
+    else if (key === i && mine !== key) b.classList.add("key");
+  });
+  const done = answers.filter((a) => a !== null).length;
+  $("answered").textContent = done + " / " + track.n + " answered";
+  document.querySelectorAll(".pg").forEach((b, i) => {
+    b.classList.toggle("has", answers[i] !== null);
+  });
+}
+function showPage(i) {
+  page = Math.max(0, Math.min(track.n - 1, i));
+  const q = page + 1, ctx = ctxOf(track, q);
+  $("pageImg").src = qImg(track, q);
+  $("pageTitle").textContent = "Question " + q + " of " + track.n;
+  $("ctxBox").hidden = !ctx;
+  if (ctx) { $("ctxImg").src = ctx.img; $("ctxCap").textContent = "Scene for Q" + ctx.head + " – Q" + track.groups[ctx.head].slice(-1)[0]; }
+  document.querySelectorAll(".pg").forEach((b, k) => b.setAttribute("aria-current", k === page ? "true" : "false"));
+  $("btnPrev").disabled = page === 0; $("btnNext").disabled = page === track.n - 1;
+  if (!submitted) persist();
+  paintOmr();
+}
+
+/* ---------- Clock ---------- */
+function fmt(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function update() {
+  if (submitted) return;
+  const left = endAt - Date.now(), total = track.minutes * 60000;
+  $("digits").textContent = fmt(left);
+  $("barFill").style.transform = "scaleX(" + Math.max(0, left / total) + ")";
+  const c = $("clock");
+  c.classList.toggle("warn", left <= 10 * 60000 && left > 5 * 60000);
+  c.classList.toggle("hurry", left <= 5 * 60000 && left > 0);
+  c.classList.toggle("timeout", left <= 0);
+  if (left <= 0) { alarm(); finish(true); }
+}
+let actx = null;
+function alarm() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.35, 0.7].forEach((d) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "square"; o.frequency.value = 880; g.gain.value = 0.15;
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.25);
+    });
+  } catch (e) { /* audio not available */ }
+}
+
+/* ---------- Submit & result ---------- */
+function finish(timedOut) {
+  if (submitted) return;
+  submitted = true; clearInterval(tick); store.del("hkico-run-" + track.id);
+  let ok = 0, bad = 0, blank = 0;
+  const rows = [];
+  for (let q = 1; q <= track.n; q++) {
+    const mine = answers[q - 1], key = track.key[q - 1];
+    let pts = 0, mark = "—";
+    if (mine === null) blank++;
+    else if (LETTERS[mine] === key) { ok++; pts = 2; mark = "✓"; }
+    else { bad++; pts = -1; mark = "✗"; }
+    rows.push({ q, mine: mine === null ? "–" : LETTERS[mine], key, pts, mark });
+  }
+  const score = ok * 2 - bad;
+  const prev = store.get("hkico-best-" + track.id);
+  if (!prev || score > prev.score) store.set("hkico-best-" + track.id, { score });
+  const left = endAt - Date.now();
+  $("clock").classList.remove("warn", "hurry");
+  $("digits").textContent = timedOut ? "00:00" : fmt(left);
+  $("clockLabel").textContent = timedOut ? "Time is up" : "Time left when submitted";
+  $("btnSubmit").hidden = true; $("omrNote").textContent = "green = your correct · red = wrong · outline = key";
+  paintOmr();
+  const guess = bad > 0 ? `You lost ${bad} point${bad > 1 ? "s" : ""} to wrong answers. Next time, leave a question blank if you are choosing between guesses.` : "No penalty points taken — nice discipline.";
+  $("result").innerHTML = `<div class="summary">
+      <div class="eyebrow">${timedOut ? "Time is up — paper collected" : "Paper submitted"}</div>
+      <h2>${track.name} · ${track.sub}</h2>
+      <div class="big">${score}<small> / ${track.n * 2}</small></div>
+      <div class="stats">
+        <span class="stat g">${ok} correct (+${ok * 2})</span>
+        <span class="stat r">${bad} wrong (−${bad})</span>
+        <span class="stat">${blank} blank (0)</span>
+      </div>
+      <p class="note">${guess}</p>
+      <div class="tbl-wrap"><table class="qtable">
+        <thead><tr><th>Q</th><th>Yours</th><th>Key</th><th>Pts</th><th>Paper</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td>${r.q}</td><td>${r.mine} ${r.mark}</td><td>${r.key}</td>
+          <td class="${r.pts > 0 ? "pos" : r.pts < 0 ? "neg" : ""}">${r.pts > 0 ? "+" : r.pts < 0 ? "−" : ""}${Math.abs(r.pts)}</td>
+          <td><button type="button" data-q="${r.q}">view</button></td></tr>`).join("")}</tbody>
+      </table></div>
+      <div class="actions">
+        <button class="btn primary" id="btnAgain" type="button">Sit it again</button>
+        <button class="btn" id="btnHome" type="button">Back to home</button>
+      </div>
+    </div>`;
+  $("result").hidden = false;
+  $("result").querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
+    showPage(+b.dataset.q - 1);
+    document.querySelector(".paper").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  $("btnAgain").addEventListener("click", () => { store.del("hkico-run-" + track.id); start(track.id); });
+  $("btnHome").addEventListener("click", goHome);
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function goHome() {
+  clearInterval(tick);
+  $("exam").hidden = true; $("home").hidden = false; renderHome();
+}
+
+/* ---------- Wiring ---------- */
+$("btnPrev").addEventListener("click", () => showPage(page - 1));
+$("btnNext").addEventListener("click", () => showPage(page + 1));
+$("btnSubmit").addEventListener("click", () => {
+  const blank = answers.filter((a) => a === null).length;
+  const msg = blank ? blank + " question(s) still blank. Submit the paper now?" : "Submit the paper now?";
+  if (confirm(msg)) finish(false);
+});
+$("btnExit").addEventListener("click", () => {
+  if (submitted || confirm("Leave to home? Your answers and clock are kept — you can resume.")) goHome();
+});
+document.addEventListener("keydown", (e) => {
+  if ($("exam").hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toUpperCase();
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && LETTERS.includes(k)) choose(page + 1, LETTERS.indexOf(k));
+  if (e.key === "ArrowRight") showPage(page + 1);
+  if (e.key === "ArrowLeft") showPage(page - 1);
+});
+renderHome();
+</script>
+</body>
+</html>

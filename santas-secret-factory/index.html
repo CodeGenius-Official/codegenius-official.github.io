@@ -23,13 +23,14 @@ const cards=['มนุษย์หิมะจากต่างดาว','ย
 by('pick').onclick=()=>{const choices=cards.map((_,i)=>i).filter(i=>i!==last);last=choices[Math.floor(Math.random()*choices.length)];by('clue').textContent=cards[last]};
 function level(ge){by('ge').setAttribute('aria-pressed',ge);by('gi').setAttribute('aria-pressed',!ge);by('ge-work').hidden=!ge;by('gi-work').hidden=ge}by('ge').onclick=()=>level(true);by('gi').onclick=()=>level(false);
 const star=(x,y,size,color='#008A99',angle=0)=>'<use href="#art-star" x="-50" y="-50" width="100" height="100" style="color:'+color+'" transform="translate('+x+' '+y+') rotate('+angle+') scale('+size+')"/>';
+const colorStar=fill=>'<use href="#art-star" x="11" y="11" width="78" height="78" style="color:'+fill+';stroke:#29384C;stroke-width:4;stroke-linejoin:round"/>';
 const powers=[
  ['ขยาย · Scale','ลองขยายดาวให้ใหญ่ขึ้น โดยไม่เปลี่ยนสี',star(50,50,.51),star(50,50,.92)],
  ['หมุน · Rotate','ลองหมุนดาว โดยไม่เปลี่ยนขนาด',star(50,50,.78),star(50,50,.78,'#008A99',35)],
  ['ย้าย · Move','ลองย้ายดาวจากด้านซ้ายไปด้านขวา',star(28,50,.46),star(72,50,.46)],
  ['ทำสำเนา · Duplicate','ลองทำดาวอีกดวง แล้ววางข้างดาวดวงเดิม',star(26,50,.49),star(26,50,.49)+star(74,50,.49)],
- ['เปลี่ยนสี · Color','ลองเปลี่ยนสี แต่เก็บรูปทรงเดิม',star(50,50,.78),star(50,50,.78,'#007B89')],
+ ['เปลี่ยนสี · Color','ลองเปลี่ยนสี แต่เก็บรูปทรงและขนาดเดิม',colorStar('#00B3C5'),colorStar('#FDD736'),'ก่อน: สีฟ้า','หลัง: สีเหลือง'],
  ['จัดรูปทรง · Compose','ลองวางดาวบนกล่อง ให้สองรูปทรงกลายเป็นของขวัญชิ้นเดียว',star(24,29,.48)+'<use href="#art-block" x="42" y="42" width="54" height="54"/>','<use href="#art-block" x="15" y="29" width="70" height="70"/>'+star(50,40,.39,'#007B89')]
 ];const diagram=(shape)=>'<svg viewBox="0 0 100 100" aria-hidden="true">'+shape+'</svg>';
-function selectPower(i){[...by('powers').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const p=powers[i];by('power-demo').innerHTML='<div class="figs"><div>'+diagram(p[2])+'<div>ก่อน</div></div><b aria-hidden="true">→</b><div>'+diagram(p[3])+'<div>หลัง</div></div></div><p class="caption">'+p[1]+'</p>'}
+function selectPower(i){[...by('powers').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const p=powers[i];by('power-demo').innerHTML='<div class="figs"><div>'+diagram(p[2])+'<div>'+(p[4]||'ก่อน')+'</div></div><b aria-hidden="true">→</b><div>'+diagram(p[3])+'<div>'+(p[5]||'หลัง')+'</div></div></div><p class="caption">'+p[1]+'</p>'}
 powers.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p[0];b.onclick=()=>selectPower(i);by('powers').append(b)});selectPower(0);show(0);</script></body></html>

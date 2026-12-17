@@ -14,6 +14,7 @@ let day=1, extra=false, seq=[], x=0,y=3,dir=0,pos=0, loaded=false, ended=false, 
 const at=()=>String.fromCharCode(65+x)+(y+1);
 function reset(msg='เริ่มที่ A4 หันขึ้น'){x=0;y=3;dir=0;pos=0;loaded=false;ended=false;status=msg;state='';draw()}
 function draw(){
+ E('english').href='route-lab-en.html#day-'+day;
  E('title').textContent=def[day].t;E('goal').textContent=def[day].g;E('challenge').hidden=day!==3;E('stop').hidden=day!==3;
  E('d1').setAttribute('aria-pressed',day===1);E('d3').setAttribute('aria-pressed',day===3);E('block').setAttribute('aria-pressed',extra);
  E('board').replaceChildren();for(let j=0;j<4;j++)for(let i=0;i<4;i++){let code=String.fromCharCode(65+i)+(j+1);let type=code==='A4'?'base':code==='C3'||(extra&&day===3&&code==='C2')?'block':day===1&&code==='D2'?'goal':day===3&&code==='B2'?'supply':day===3&&code==='D1'?'drop':'';let t=({base:'เริ่ม',block:'กล่อง',goal:'เบาะแส',supply:'รับเสบียง',drop:'ส่งเสบียง'})[type]||'';const cell=document.createElement('div');cell.className='cell '+type+(code===at()?' active':'');cell.innerHTML='<small>'+code+'</small><span>'+t+'</span>'+(code===at()?'<i aria-hidden="true">'+faces[dir]+'</i>':'');E('board').append(cell)}
@@ -29,4 +30,4 @@ function step(){
 for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>{if(seq.length>=24)return;seq.push(b.dataset.cmd);reset('เพิ่มคำสั่งแล้ว เริ่มทดสอบจาก A4')};
 E('d1').onclick=()=>{if(day!==1){day=1;seq=[];extra=false;reset()}};E('d3').onclick=()=>{if(day!==3){day=3;seq=[];extra=false;reset()}};
 E('sample').onclick=()=>{seq=[...(day===3&&extra?def[3].alt:def[day].sample)];reset('โหลดชุดตัวอย่างแล้ว ลองทายก่อนกดทดสอบ')};E('block').onclick=()=>{extra=!extra;reset(extra?'เพิ่มกล่องแล้ว ลองชุดเดิมก่อน แล้วค่อยแก้':'เอากล่องที่ C2 ออกแล้ว')};E('step').onclick=step;E('retry').onclick=()=>reset();E('undo').onclick=()=>{seq.pop();reset('ลบคำสั่งสุดท้ายแล้ว')};E('clear').onclick=()=>{seq=[];reset('ล้างคำสั่งแล้ว')};if(location.hash==='#day-3')E('d3').onclick();else reset();
-</script><script>const langLink=document.getElementById('english');function pickEnglish(){langLink.href='route-lab-en.html'+location.hash}window.addEventListener('hashchange',pickEnglish);pickEnglish();</script></body></html>
+</script></body></html>

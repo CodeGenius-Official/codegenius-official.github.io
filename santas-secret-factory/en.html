@@ -115,7 +115,7 @@ button:focus-visible{outline:3px solid #004d63;outline-offset:3px}
 .tool-lab-panel strong{display:block;color:#005966;font-size:.85rem}
 .tool-lab-panel label{display:inline-block;font-weight:850;color:#14263b;margin-top:.12rem}
 .tool-lab-panel output{font-weight:900;color:#14263b;background:#fdd736;display:inline-block;min-width:3ch;padding:.12rem .37rem;border-radius:6px;white-space:nowrap;margin-left:.28rem;font-size:.82rem}
-.tool-lab-panel input{display:block;width:100%;margin:.13rem 0 0;min-height:36px;cursor:ew-resize;accent-color:#00727e}
+.tool-lab-panel input{display:block;width:100%;margin:.13rem 0 .28rem;min-height:36px;cursor:ew-resize;accent-color:#00727e}
 .tool-lab-panel input:focus-visible{outline:3px solid #14384d;outline-offset:3px;border-radius:6px}
 .tool-lab-panel p{font-size:.78rem;line-height:1.38;margin:0}
 .tool-lab-panel button{border-color:#91c5cb;margin-top:.1rem;font-size:.75rem;min-height:36px}
@@ -245,7 +245,7 @@ function setToolLab(i){
  lab.hidden=false;
  const input=by('live-value'),output=by('live-output'),desc=by('live-cue'),scene=lab.querySelector('svg');
  function change(){const n=Number(input.value);
-  const shown=i===0||i===2?n+'%':i===1?n+'°':i===3?n+' '+labWords.count:i===4?labWords.colors[n]:n+' '+labWords.step;
+  const shown=i===0||i===2?n+'%':i===1?n+'°':i===3?(n===1?'1 star':n+' '+labWords.count):i===4?labWords.colors[n]:n+' '+labWords.step;
   output.textContent=shown;input.setAttribute('aria-valuetext',shown);scene.innerHTML=labDrawing(i,n);desc.textContent=i===5?(n>6?labWords.gap:labWords.touch):labWords.prompt;
  }
  input.addEventListener('input',change);by('live-reset').onclick=()=>{input.value=initial;change();input.focus();};change();
